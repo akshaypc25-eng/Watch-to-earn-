@@ -17,8 +17,6 @@
   button:focus-visible,input:focus-visible{outline:3px solid #F5B700;outline-offset:2px}
   @media (prefers-reduced-motion:reduce){#ring{transition:none}}
 </style>
-  <script>(function(s){s.dataset.zone='12388876',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-  
 </head>
 <body>
 
@@ -207,9 +205,10 @@ function stopAd(msg) { clearInterval(timerId); watching = false; if (msg) toast(
 
 $('watchBtn').onclick = () => {
   if (watching || watched() >= DAILY_LIMIT) return;
+    window.open('https://up1cm.com/4/12389252', '_blank', 'noopener');
+
   let left = AD_SECONDS; watching = true; render(); paint(left);
   timerId = setInterval(() => {
-    if (document.hidden) return stopAd('Timer reset. Keep this screen open while the ad plays.');
     paint(--left);
     if (left <= 0) { clearInterval(timerId); finishAd(); }
   }, 1000);
