@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2B2FBF">
+<link rel="manifest" href="manifest.json">
+<title>Watch to Earn</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:Figtree,system-ui,sans-serif;background:#F3F4FA;color:#14142B;min-height:100dvh;-webkit-tap-highlight-color:transparent}
+  .display{font-family:'Bricolage Grotesque',system-ui,sans-serif}
+  #ring{transition:stroke-dashoffset .9s linear,stroke .3s}
+  button:focus-visible,input:focus-visible{outline:3px solid #F5B700;outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){#ring{transition:none}}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<section id="auth" class="min-h-dvh flex flex-col" hidden>
+  <div class="bg-[#2B2FBF] text-white px-6 pt-16 pb-14 rounded-b-[2.5rem]">
+    <h1 class="display text-4xl font-extrabold leading-tight">Watch short ads.<br>Collect coins.</h1>
+    <p class="mt-3 text-white/80 max-w-xs">Reach 1,000 coins and cash out to your UPI ID.</p>
+  </div>
+  <form id="authForm" class="px-6 py-8 flex flex-col gap-4 max-w-md w-full mx-auto" novalidate>
+    <h2 id="authTitle" class="display text-2xl font-bold">Log in</h2>
+    <label class="flex flex-col gap-1 text-sm font-medium">Email
+      <input id="email" type="email" autocomplete="email" required class="rounded-xl border border-[#14142B]/20 bg-white px-4 py-3 text-base">
+    </label>
+    <label class="flex flex-col gap-1 text-sm font-medium">Password
+      <input id="password" type="password" autocomplete="current-password" minlength="6" required class="rounded-xl border border-[#14142B]/20 bg-white px-4 py-3 text-base">
+    </label>
+    <p id="authError" class="text-sm text-red-700 min-h-5" role="alert"></p>
+    <button id="authBtn" class="rounded-xl bg-[#2B2FBF] text-white font-semibold py-3.5 active:scale-[.98] disabled:opacity-60">Log in</button>
+    <button type="button" id="authSwitch" class="text-sm text-[#2B2FBF] font-semibold py-2">New here? Create an account</button>
+  </form>
+</section>
+
+<!-- APP -->
+<div id="app" class="min-h-dvh flex flex-col pb-24" hidden>
+  <header class="flex items-center justify-between px-5 pt-6">
+    <span class="display font-extrabold text-xl">Watch to Earn</span>
+    <button id="logout" class="text-sm font-semibold text-[#2B2FBF] py-2 px-1">Log out</button>
+  </header>
+
+  <!-- EARN -->
+  <main id="tabEarn" class="px-5 pt-4 flex flex-col items-center max-w-md w-full mx-auto">
+    <div class="relative w-64 h-64">
+      <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90" aria-hidden="true">
+        <circle cx="100" cy="100" r="88" fill="#fff" stroke="#E3E5F4" stroke-width="12"/>
+        <circle id="ring" cx="100" cy="100" r="88" fill="none" stroke="#F5B700" stroke-width="12" stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="552.92"/>
+      </svg>
+      <div class="absolute inset-0 flex flex-col items-center justify-center">
+        <span id="big" class="display text-6xl font-extrabold tabular-nums">0</span>
+        <span id="bigLabel" class="text-sm text-[#14142B]/70">coins</span>
+      </div>
+    </div>
+    <p id="ringNote" class="mt-4 text-sm text-[#14142B]/70 text-center">1,000 coins to unlock withdrawal</p>
+
+    <div id="adbox" class="mt-6 w-full aspect-video rounded-2xl bg-[#14142B] text-white/70 flex items-center justify-center text-sm" hidden>
+      Your ad plays here. Keep this screen open.
+    </div>
+
+    <button id="watchBtn" class="mt-6 w-full rounded-2xl bg-[#F5B700] text-[#14142B] display font-extrabold text-lg py-4 active:scale-[.98] disabled:opacity-50 disabled:active:scale-100">Watch video ad</button>
+
+    <div class="mt-5 w-full">
+      <div id="pips" class="flex gap-1" aria-hidden="true"></div>
+      <p id="dailyNote" class="mt-2 text-sm text-[#14142B]/70"></p>
+    </div>
+  </main>
+
+  <!-- WITHDRAW -->
+  <main id="tabWd" class="px-5 pt-6 max-w-md w-full mx-auto" hidden>
+    <h2 class="display text-2xl font-bold">Withdraw</h2>
+    <p id="wdInfo" class="mt-1 text-sm text-[#14142B]/70"></p>
+    <form id="wdForm" class="mt-5 flex flex-col gap-3" novalidate>
+      <label class="flex flex-col gap-1 text-sm font-medium">UPI ID
+        <input id="upi" type="text" inputmode="email" autocapitalize="off" placeholder="name@bank" class="rounded-xl border border-[#14142B]/20 bg-white px-4 py-3 text-base">
+      </label>
+      <p id="wdError" class="text-sm text-red-700 min-h-5" role="alert"></p>
+      <button id="wdBtn" class="rounded-xl bg-[#2B2FBF] text-white font-semibold py-3.5 disabled:opacity-50">Request payout</button>
+    </form>
+    <h3 class="display font-bold text-lg mt-8">Your requests</h3>
+    <ul id="wdList" class="mt-2 divide-y divide-[#14142B]/10"></ul>
+    <p id="wdEmpty" class="text-sm text-[#14142B]/60 mt-2">No requests yet. Your first one will show up here.</p>
+  </main>
+
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-[#14142B]/10 grid grid-cols-2" style="padding-bottom:env(safe-area-inset-bottom)">
+    <button id="navEarn" class="py-4 font-semibold">Earn</button>
+    <button id="navWd" class="py-4 font-semibold">Withdraw</button>
+  </nav>
+</div>
+
+<div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-28 bg-[#14142B] text-white text-sm px-4 py-2.5 rounded-full opacity-0 pointer-events-none transition-opacity" role="status"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, collection, setDoc, onSnapshot, runTransaction, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// 1) PASTE YOUR FIREBASE CONFIG HERE
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const REWARD = 10, DAILY_LIMIT = 15, AD_SECONDS = 30, MIN_WITHDRAW = 1000, C = 552.92;
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+let user = null, data = null, watching = false, timerId = null, unsubUser = null, unsubWd = null, signup = false;
+
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+const watched = () => data && data.adsDate === today() ? data.adsToday : 0;
+const uref = () => doc(db, 'users', user.uid);
+const fmt = n => n.toLocaleString('en-IN');
+
+let toastT;
+function toast(m) {
+  const t = $('toast'); t.textContent = m; t.style.opacity = 1;
+  clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 2600);
+}
+const friendly = e => ({
+  'auth/invalid-credential': 'Email or password is wrong.',
+  'auth/email-already-in-use': 'That email already has an account. Log in instead.',
+  'auth/weak-password': 'Use a password with at least 6 characters.',
+  'auth/invalid-email': 'Enter a valid email address.',
+  'auth/network-request-failed': 'No connection. Check your internet and try again.'
+}[e.code] || 'Something went wrong. Try again.');
+
+/* ---------- Auth ---------- */
+function setMode(s) {
+  signup = s;
+  $('authTitle').textContent = s ? 'Create account' : 'Log in';
+  $('authBtn').textContent = s ? 'Create account' : 'Log in';
+  $('authSwitch').textContent = s ? 'Have an account? Log in' : 'New here? Create an account';
+  $('password').autocomplete = s ? 'new-password' : 'current-password';
+  $('authError').textContent = '';
+}
+$('authSwitch').onclick = () => setMode(!signup);
+$('authForm').onsubmit = async e => {
+  e.preventDefault();
+  const email = $('email').value.trim(), pw = $('password').value;
+  if (!email || pw.length < 6) { $('authError').textContent = 'Enter your email and a password of 6+ characters.'; return; }
+  $('authBtn').disabled = true; $('authError').textContent = '';
+  try {
+    signup ? await createUserWithEmailAndPassword(auth, email, pw) : await signInWithEmailAndPassword(auth, email, pw);
+  } catch (err) { $('authError').textContent = friendly(err); }
+  $('authBtn').disabled = false;
+};
+$('logout').onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, u => {
+  unsubUser?.(); unsubWd?.(); clearInterval(timerId); watching = false;
+  user = u; data = null;
+  $('auth').hidden = !!u; $('app').hidden = !u;
+  if (!u) return;
+  unsubUser = onSnapshot(uref(), async s => {
+    if (!s.exists()) {
+      await setDoc(uref(), { email: user.email, coins: 0, adsDate: today(), adsToday: 0, createdAt: serverTimestamp() });
+      return;
+    }
+    data = s.data(); render();
+  });
+  unsubWd = onSnapshot(query(collection(db, 'withdrawals'), where('uid', '==', u.uid)), s => renderWd(s.docs.map(d => d.data())));
+});
+
+/* ---------- Earn ---------- */
+function setRing(frac, color) {
+  const r = $('ring'); r.style.strokeDashoffset = C * (1 - Math.max(0, Math.min(1, frac))); r.style.stroke = color;
+}
+function render() {
+  const coins = data?.coins ?? 0, n = watched();
+  if (!watching) {
+    $('big').textContent = fmt(coins); $('bigLabel').textContent = 'coins';
+    setRing(coins / MIN_WITHDRAW, '#F5B700');
+    $('ringNote').textContent = coins >= MIN_WITHDRAW ? 'Withdrawal unlocked' : `${fmt(MIN_WITHDRAW - coins)} coins to unlock withdrawal`;
+  }
+  $('pips').innerHTML = Array.from({ length: DAILY_LIMIT }, (_, i) =>
+    `<span class="h-2 flex-1 rounded-full ${i < n ? 'bg-[#2B2FBF]' : 'bg-[#2B2FBF]/15'}"></span>`).join('');
+  $('dailyNote').textContent = n >= DAILY_LIMIT ? "You've watched all 15 videos today. Come back tomorrow."
+    : `${n} of ${DAILY_LIMIT} videos today · +${REWARD} coins each`;
+  const b = $('watchBtn');
+  b.disabled = watching || n >= DAILY_LIMIT;
+  b.textContent = watching ? 'Ad playing…' : n >= DAILY_LIMIT ? 'Come back tomorrow' : 'Watch video ad';
+  $('adbox').hidden = !watching;
+  $('wdInfo').textContent = coins >= MIN_WITHDRAW
+    ? `You can withdraw ${fmt(coins)} coins. Your whole balance is sent in one request.`
+    : `You need ${fmt(MIN_WITHDRAW)} coins to withdraw. You have ${fmt(coins)}.`;
+  $('wdBtn').disabled = coins < MIN_WITHDRAW;
+}
+function paint(left) {
+  $('big').textContent = left; $('bigLabel').textContent = 'seconds left';
+  setRing(left / AD_SECONDS, '#2B2FBF'); $('ringNote').textContent = 'Stay on this screen to earn';
+}
+function stopAd(msg) { clearInterval(timerId); watching = false; if (msg) toast(msg); render(); }
+
+$('watchBtn').onclick = () => {
+  if (watching || watched() >= DAILY_LIMIT) return;
+  let left = AD_SECONDS; watching = true; render(); paint(left);
+  timerId = setInterval(() => {
+    if (document.hidden) return stopAd('Timer reset. Keep this screen open while the ad plays.');
+    paint(--left);
+    if (left <= 0) { clearInterval(timerId); finishAd(); }
+  }, 1000);
+};
+async function finishAd() {
+  try {
+    await runTransaction(db, async tx => {
+      const d = (await tx.get(uref())).data(), t = today(), used = d.adsDate === t ? d.adsToday : 0;
+      if (used >= DAILY_LIMIT) throw new Error('limit');
+      tx.update(uref(), { coins: d.coins + REWARD, adsDate: t, adsToday: used + 1 });
+    });
+    toast(`+${REWARD} coins added`);
+  } catch (e) {
+    toast(e.message === 'limit' ? 'Daily limit reached.' : "Couldn't add coins. Check your connection and try again.");
+  }
+  watching = false; render();
+}
+
+/* ---------- Withdraw ---------- */
+$('wdForm').onsubmit = async e => {
+  e.preventDefault();
+  const upi = $('upi').value.trim();
+  if (!/^[\w.\-]{2,256}@[a-zA-Z]{2,64}$/.test(upi)) { $('wdError').textContent = 'Enter a valid UPI ID, like name@bank.'; return; }
+  $('wdError').textContent = ''; $('wdBtn').disabled = true;
+  try {
+    await runTransaction(db, async tx => {
+      const coins = (await tx.get(uref())).data().coins;
+      if (coins < MIN_WITHDRAW) throw new Error('min');
+      tx.update(uref(), { coins: 0 });
+      tx.set(doc(collection(db, 'withdrawals')), { uid: user.uid, email: user.email, upi, coins, status: 'pending', createdAt: serverTimestamp() });
+    });
+    $('upi').value = ''; toast('Payout requested');
+  } catch (err) {
+    $('wdError').textContent = err.message === 'min' ? `You need ${fmt(MIN_WITHDRAW)} coins to withdraw.` : "Couldn't send your request. Try again.";
+  }
+  render();
+};
+function renderWd(rows) {
+  rows.sort((a, b) => (b.createdAt?.seconds ?? 9e9) - (a.createdAt?.seconds ?? 9e9));
+  $('wdEmpty').hidden = rows.length > 0;
+  $('wdList').innerHTML = rows.map(r => `
+    <li class="py-3 flex items-center justify-between">
+      <div><div class="font-semibold">${fmt(r.coins)} coins</div><div class="text-sm text-[#14142B]/60">${r.upi.replace(/</g, '&lt;')}</div></div>
+      <span class="text-sm font-semibold rounded-full px-3 py-1 ${r.status === 'paid' ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800'}">${r.status}</span>
+    </li>`).join('');
+}
+
+/* ---------- Tabs ---------- */
+function tab(w) {
+  $('tabEarn').hidden = w !== 'earn'; $('tabWd').hidden = w !== 'wd';
+  $('navEarn').className = 'py-4 font-semibold ' + (w === 'earn' ? 'text-[#2B2FBF] border-t-2 border-[#2B2FBF]' : 'text-[#14142B]/60');
+  $('navWd').className = 'py-4 font-semibold ' + (w === 'wd' ? 'text-[#2B2FBF] border-t-2 border-[#2B2FBF]' : 'text-[#14142B]/60');
+}
+$('navEarn').onclick = () => tab('earn'); $('navWd').onclick = () => tab('wd');
+tab('earn');
+</script>
+</body>
+</html>
