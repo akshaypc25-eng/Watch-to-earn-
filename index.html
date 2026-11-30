@@ -9,6 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
+    [hidden]{display:none!important}
+  
   body{font-family:Figtree,system-ui,sans-serif;background:#F3F4FA;color:#14142B;min-height:100dvh;-webkit-tap-highlight-color:transparent}
   .display{font-family:'Bricolage Grotesque',system-ui,sans-serif}
   #ring{transition:stroke-dashoffset .9s linear,stroke .3s}
@@ -104,14 +106,15 @@ import { getFirestore, doc, collection, setDoc, onSnapshot, runTransaction, quer
 
 // 1) PASTE YOUR FIREBASE CONFIG HERE
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyCMiEr0CDKn_-oMo77t6FYEtHOaIE0i2M4",
+  authDomain: "watch-to-earn-94f53.firebaseapp.com",
+  projectId: "watch-to-earn-94f53",
+  storageBucket: "watch-to-earn-94f53.firebasestorage.app",
+  messagingSenderId: "456624390035",
+  appId: "1:456624390035:web:8c9f674b64f5972dabf266",
+  measurementId: "G-JWBQF4E0TN"
 };
-
+  
 const REWARD = 10, DAILY_LIMIT = 15, AD_SECONDS = 30, MIN_WITHDRAW = 1000, C = 552.92;
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
